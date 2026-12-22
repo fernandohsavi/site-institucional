@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savi Group Corporation | CRM e PDV para lojas e serviços</title>
+<meta name="description" content="PDV, crediário, orçamentos, ordens de serviço, agenda e clientes em um só sistema, direto no navegador. Solicite uma demonstração.">
+<meta property="og:title" content="Savi Group Corporation | CRM e PDV">
+<meta property="og:description" content="Balcão, WhatsApp e crediário no mesmo caixa.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#3A1372">
+<link rel="icon" href="logo-simbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>
+/* ==========================================================
+   CONFIGURAÇÃO: edite aqui antes de publicar
+   ========================================================== */
+const CONFIG = {
+  whatsapp: "5541997793327",        // só números, com 55 e DDD. Ex.: "5511912345678"
+  urlSistema: "https://crm-pdv-saas.vercel.app/",      // endereço do login. Ex.: "https://seu-sistema.vercel.app"
+  email: "",           // opcional, aparece no contato e no rodapé
+  limitesEssencial: {  // texto do selo no plano Essencial. Ex.: "Até 500"
+    produtos: "Com limite",
+    promocoes: "Com limite",
+    orcamentosFoto: "Com limite"
+  },
+  descontoAnual: 0.20, // 0.20 = 20% de desconto no plano anual
+  precos: { essencial: 49.90, profissional: 64.90 } // R$ por mês (use ponto nos centavos)
+};
+
+/* Depoimentos: troque pelos reais e apague a linha "exemplo: true".
+   Enquanto ela existir, o cartão mostra o selo "Exemplo". */
+const DEPOIMENTOS = [
+  { exemplo: true, tema: "Crediário", texto: "Conte aqui como a loja controlava o fiado antes e como recebe as parcelas hoje.", nome: "Nome do cliente", cargo: "Cargo e empresa" },
+  { exemplo: true, tema: "Venda pelo WhatsApp", texto: "Conte aqui quanto tempo levava para montar e enviar um orçamento e quanto leva agora.", nome: "Nome do cliente", cargo: "Cargo e empresa" },
+  { exemplo: true, tema: "Equipe", texto: "Conte aqui como a comissão dos vendedores era calculada e o que mudou no fechamento do mês.", nome: "Nome do cliente", cargo: "Cargo e empresa" }
+];
+
+/* Logo: a página usa o arquivo logo-simbol.png. Se ele não estiver na
+   pasta, entra esta cópia embutida, para a logo nunca aparecer quebrada. */
+const LOGO_RESERVA = "data:image/webp;base64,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";
+document.addEventListener("error", e => {
+  const el = e.target;
+  if (el.tagName === "IMG" && el.hasAttribute("data-logo") && el.src !== LOGO_RESERVA) el.src = LOGO_RESERVA;
+}, true);
+</script>
+
+<style>
+:root{
+  --roxo-900:#3A1372; --roxo-950:#2A0C56; --roxo-700:#5B21B6; --roxo-600:#6D28D9; --roxo-500:#7C3AED;
+  --roxo-100:#EDE7FB; --roxo-50:#F6F2FE;
+  --fundo:#F8F7FC; --branco:#FFFFFF; --borda:#E5E3EE;
+  --texto:#231A35; --texto-2:#5C5470;
+  --verde:#2F7D32; --verde-50:#EAF6EA; --ambar:#92500A; --ambar-50:#FEF4E2; --erro:#B42318;
+  --sombra:0 1px 2px rgba(58,19,114,.05);
+  --nav:72px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.6;color:var(--texto);background:var(--branco)}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
+ul{list-style:none}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--roxo-500);outline-offset:2px;border-radius:6px}
+.escuro :focus-visible{outline-color:#fff}
+.app :focus-visible{outline-color:var(--roxo-500)}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-wa{width:22px;height:22px;flex:none;fill:currentColor}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pular{position:fixed;left:16px;top:-80px;z-index:100;background:#fff;color:var(--roxo-700);padding:12px 18px;border-radius:8px;font-weight:700}
+.pular:focus{top:12px}
+.w{width:min(100% - 40px,1240px);margin-inline:auto}
+.sec{padding-block:72px}
+.sec-claro{background:var(--fundo);border-block:1px solid var(--borda)}
+.tit{max-width:680px;margin-bottom:36px}
+.tit h2{font-size:clamp(1.75rem,1.3rem + 1.9vw,2.6rem);line-height:1.15;letter-spacing:-.025em;font-weight:800;text-wrap:balance}
+.tit p{margin-top:14px;color:var(--texto-2);font-size:1.0625rem;text-wrap:pretty}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 20px;border-radius:10px;font-weight:700;font-size:.9688rem;line-height:1.2;border:1.5px solid transparent;text-align:center;transition:background-color .15s,border-color .15s,color .15s}
+.btn-p{background:var(--roxo-600);color:#fff}
+.btn-p:hover{background:var(--roxo-700)}
+.btn-o{border-color:var(--roxo-600);color:var(--roxo-600);background:#fff}
+.btn-o:hover{background:var(--roxo-50)}
+.btn-g{min-height:54px;padding-inline:26px;font-size:1.0313rem}
+.btn:disabled{background:#E9E6F1;color:#6B6480;cursor:not-allowed}
+
+/* Navbar */
+.nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--borda)}
+.nav .w{display:flex;align-items:center;gap:24px;height:var(--nav)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.0625rem;line-height:1.15;color:var(--roxo-900)}
+.marca img{height:46px;width:auto}
+.nav-links{display:flex;gap:4px;margin-inline:auto}
+.nav-links a{padding:9px 13px;border-radius:8px;font-weight:600;font-size:.9375rem;color:var(--texto-2)}
+.nav-links a:hover{color:var(--roxo-700)}
+.nav-links a[aria-current]{color:var(--roxo-700);background:var(--roxo-100)}
+.nav-acoes{display:flex;gap:10px}
+.nav-menu{display:none;width:46px;height:46px;align-items:center;justify-content:center;border:1px solid var(--borda);border-radius:10px;margin-left:auto;color:var(--roxo-900)}
+@media (max-width:1139px){
+  .nav-menu{display:flex}
+  .nav-gaveta{position:absolute;inset:100% 0 auto;background:#fff;border-bottom:1px solid var(--borda);padding:12px 20px 22px;display:none;max-height:calc(100dvh - var(--nav));overflow:auto;box-shadow:0 16px 24px rgba(58,19,114,.08)}
+  .nav-gaveta.aberta{display:block}
+  .nav-links{flex-direction:column;margin:0 0 14px}
+  .nav-links a{padding:13px 12px;font-size:1.0313rem}
+  .nav-acoes{display:grid;grid-template-columns:1fr 1fr}
+  .nav-acoes .btn{padding-inline:10px}
+}
+@media (min-width:1140px){.nav-gaveta{display:flex;flex:1;align-items:center}}
+
+@media (max-width:359px){.ciclo button{padding-inline:11px}.marca{font-size:.9375rem}.nav .w{gap:10px}.pagto{grid-template-columns:1fr 1fr}.app .kpi dd{font-size:1rem}.nav-acoes .btn{font-size:.875rem}.lin,.carr li{flex-wrap:wrap}}
+
+/* Hero */
+.hero{background:var(--fundo);border-bottom:1px solid var(--borda);overflow:hidden}
+.hero .w{display:grid;gap:44px;padding-block:52px 60px}
+.hero h1{font-size:clamp(2.3rem,1.5rem + 3.3vw,3.7rem);line-height:1.06;letter-spacing:-.038em;font-weight:800;color:var(--roxo-900);text-wrap:balance}
+.hero .sub{margin-top:20px;font-size:1.125rem;color:var(--texto-2);max-width:52ch;text-wrap:pretty}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero .nota{margin-top:20px;display:flex;gap:8px;align-items:center;font-size:.9375rem;color:var(--texto-2)}
+.hero .nota .i{color:var(--verde)}
+@media (max-width:519px){.hero .ctas .btn{width:100%}}
+@media (min-width:1080px){.hero .ctas .btn{padding-inline:18px;font-size:.9688rem}}
+@media (min-width:1080px){
+  .hero .w{grid-template-columns:minmax(0,5fr) minmax(0,7.2fr);align-items:center;gap:52px;padding-block:68px 76px}
+}
+
+/* Janela do sistema (mockup) */
+.app{container-type:inline-size;background:#fff;border:1px solid var(--borda);border-radius:14px;overflow:hidden;color:var(--texto);font-size:.8125rem;line-height:1.4}
+.hero .app{box-shadow:0 24px 48px -20px rgba(58,19,114,.28)}
+.app-corpo{display:grid;grid-template-columns:52px minmax(0,1fr)}
+.lado{background:var(--roxo-900);color:#DCD0F2;padding:12px 7px}
+.lado-marca{display:flex;align-items:center;gap:9px;margin-bottom:14px;color:#fff;font-weight:700;line-height:1.15}
+.lado-marca span:last-child{display:none}
+.placa{background:#fff;border-radius:9px;padding:3px;display:grid;place-items:center;flex:none}
+.lado .placa{width:38px;height:34px}
+.lado li{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:7px;font-weight:500;white-space:nowrap}
+.lado li .i{width:16px;height:16px}
+.lado li span{display:none}
+.lado li.on{background:var(--roxo-500);color:#fff;font-weight:700}
+.tela{padding:14px;background:var(--fundo);min-width:0}
+.tela-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.tela-topo b{font-size:1rem;letter-spacing:-.01em}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;font-size:.75rem;font-weight:700;white-space:nowrap;background:var(--roxo-100);color:var(--roxo-700)}
+.tag-v{background:var(--verde-50);color:var(--verde)}
+.tag-v.pt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag-a{background:var(--ambar-50);color:var(--ambar)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:9px;padding:10px 11px;box-shadow:var(--sombra);min-width:0}
+.kpi:first-child{grid-column:1/-1}
+.kpi dt{color:var(--texto-2);font-size:.75rem;font-weight:500}
+.kpi dd{font-size:1.1875rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.kpi.al dd{color:var(--ambar)}
+.kpi.mudou{animation:mudou 1.4s ease-out}
+@keyframes mudou{0%{background:var(--roxo-100);border-color:var(--roxo-500)}}
+.duo{display:grid;gap:9px;margin-top:9px}
+.cx{background:#fff;border:1px solid var(--borda);border-radius:9px;padding:12px;min-width:0}
+.cx h3{font-size:.8125rem;font-weight:700;margin-bottom:10px}
+.barras{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;height:128px}
+.barras div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;font-size:.6875rem;color:var(--texto-2);min-width:0}
+.barras i{width:100%;max-width:26px;border-radius:4px 4px 0 0;background:#C9B6F2;height:calc(var(--h)*1%)}
+.barras .hoje i{background:var(--roxo-600)}
+.barras .hoje{font-weight:700;color:var(--roxo-700)}
+.ag li{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--borda)}
+.ag li:first-child{border:0;padding-top:0}
+.ag time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--roxo-700)}
+.ag div{flex:1;min-width:0}
+.ag small{display:block;color:var(--texto-2);font-size:.75rem}
+@container (min-width:560px){
+  .app-corpo{grid-template-columns:206px minmax(0,1fr)}
+  .lado{padding:14px 10px}
+  .lado-marca span:last-child,.lado li span{display:block}
+  .lado li{padding:7px 8px;font-size:.75rem;gap:8px}
+  .lado .placa{width:48px;height:40px}
+  .tour .barras{height:236px}
+  .tour .ag li{padding-block:19px}
+  .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kpi,.kpi:first-child{grid-column:span 2}
+  .kpi:nth-child(n+4){grid-column:span 3}
+  .duo{grid-template-columns:1fr 1fr}
+}
+@container (min-width:560px) and (max-width:760px){
+  .duo{grid-template-columns:1fr 1.2fr}
+  .kpi dd{font-size:1rem}
+  .barras{gap:4px;font-size:.625rem}
+  .barras div{font-size:.625rem}
+  .ag li{gap:7px}
+  .ag div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.75rem}
+  .ag .tag{padding:2px 7px;font-size:.6563rem}
+}
+@container (min-width:560px) and (max-width:660px){.ag .tag{display:none}.duo{grid-template-columns:1.3fr 1fr}}
+@container (min-width:900px){
+  .kpis.cinco{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .kpis.cinco .kpi{grid-column:auto}
+  .kpis.cinco .kpi dd{font-size:1.4rem}
+}
+.legenda{margin-top:12px;font-size:.8125rem;color:var(--texto-2);text-align:center}
+
+/* Faixa de confiança */
+.faixa ul{display:grid;gap:0}
+.faixa li{display:flex;gap:13px;padding:20px 0;border-top:1px solid var(--borda)}
+.faixa li:first-child{border:0}
+.faixa .i{color:var(--verde);margin-top:2px;width:22px;height:22px}
+.faixa b{display:block;line-height:1.3}
+.faixa span{color:var(--texto-2);font-size:.9063rem;display:block;margin-top:3px;line-height:1.45}
+@media (min-width:700px){.faixa ul{grid-template-columns:1fr 1fr;column-gap:36px}.faixa li:nth-child(2){border:0}}
+@media (min-width:1080px){.faixa ul{grid-template-columns:repeat(4,1fr);padding-block:14px}.faixa li{border:0}}
+
+/* Módulos */
+.mods{display:grid;gap:14px}
+.mod{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:20px;box-shadow:var(--sombra);display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:start}
+.mod .ic{color:var(--roxo-600);width:24px;height:24px}
+.mod h3{font-size:1.0625rem;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.mod p{grid-column:2;color:var(--texto-2);font-size:.9375rem;margin-top:5px;line-height:1.5}
+.mod-d{background:var(--roxo-900);border-color:var(--roxo-900);color:#fff}
+.mod-d .ic{color:#fff}
+.mod-d h3{font-size:1.375rem}
+.mod-d p{color:#DCD0F2;font-size:1rem}
+@media (min-width:640px){.mods{grid-template-columns:1fr 1fr}.mod-d{grid-column:span 2}}
+@media (min-width:1080px){.mods{grid-template-columns:repeat(4,1fr)}.mod:not(.mod-d){display:block}.mod:not(.mod-d) h3{margin-top:14px}.mod-d{padding:26px;align-content:center}}
+
+/* Tour */
+.escuro{background:var(--roxo-900);color:#fff}
+.escuro .tit p{color:#DCD0F2}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.abas button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:.9063rem;line-height:1.2;color:#E6DCF7;border:1px solid #6A48A0}
+.abas button:hover{border-color:#B79BE8}
+.abas button[aria-selected=true]{background:#fff;color:var(--roxo-700);border-color:#fff}
+@media (min-width:860px){.abas{display:flex}.abas button{padding-inline:20px;font-size:.9688rem}}
+.tour .app{border:0;font-size:.875rem}
+.tour .tela{padding:16px}
+.tour-dica{margin-top:14px;color:#DCD0F2;font-size:.9375rem;min-height:3em}
+@media (min-width:860px){.tour .tela{padding:24px;min-height:466px}.tour-dica{min-height:0}}
+.app .btn{min-height:44px;font-size:.9063rem;padding-inline:16px}
+.pdv,.cred{display:grid;gap:14px}
+.prods{align-content:start;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.prod{min-height:92px;background:#fff;border:1px solid var(--borda);border-radius:9px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:3px;transition:border-color .15s}
+.prod:hover{border-color:var(--roxo-500)}
+.prod b{line-height:1.3}
+.prod small{color:var(--texto-2);font-size:.7813rem}
+.prod strong{color:var(--roxo-700);margin-top:auto;padding-top:8px;font-variant-numeric:tabular-nums}
+.carr{display:flex;flex-direction:column}
+.carr ul{flex:1;min-height:134px;max-height:176px;overflow:auto}
+.carr li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--borda)}
+.carr li>span{flex:1;min-width:0;line-height:1.3}
+.carr li>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.qt{display:flex;align-items:center;gap:2px}
+.qt button{width:32px;height:32px;border-radius:7px;border:1px solid var(--borda);display:grid;place-items:center;color:var(--roxo-700)}
+.qt button:hover{background:var(--roxo-50)}
+.qt .i{width:14px;height:14px}
+.qt em{font-style:normal;font-weight:700;min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.vazio{color:var(--texto-2);padding:22px 0;text-align:center}
+.pagto{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;border:0;padding:0;margin-inline:0;min-width:0}
+.pagto label{position:relative}
+.pagto input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pagto span{display:grid;place-items:center;min-height:42px;border:1px solid var(--borda);border-radius:8px;font-weight:600;font-size:.8125rem;background:#fff}
+.pagto input:checked+span{border-color:var(--roxo-600);background:var(--roxo-100);color:var(--roxo-700)}
+.pagto input:focus-visible+span{outline:3px solid var(--roxo-500);outline-offset:2px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0;font-weight:600}
+.total b{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.aviso{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--verde-50);color:#1F5E22;font-weight:600;font-size:.8438rem}
+.aviso .i{width:18px;height:18px}
+.clis{display:grid;gap:8px;align-content:start}
+.cli{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:9px;padding:11px 13px}
+.cli[aria-pressed=true]{border-color:var(--roxo-600);background:var(--roxo-50)}
+.cli small{display:block;color:var(--texto-2);font-size:.7813rem}
+.cli>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lin{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--borda);cursor:pointer}
+.lin input{width:20px;height:20px;accent-color:var(--roxo-600);flex:none;margin:0}
+.lin span{flex:1;min-width:0}
+.lin small{display:block;color:var(--texto-2);font-size:.7813rem}
+.lin>b{font-variant-numeric:tabular-nums}
+.lin.todas{font-weight:700;padding-top:0}
+.os{display:grid;gap:14px}
+.os h3{display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:9px}
+.os h3 span{color:var(--texto-2)}
+.os ul{display:grid;gap:9px}
+.os li{background:#fff;border:1px solid var(--borda);border-radius:9px;padding:12px}
+.os li p{color:var(--texto-2);margin:2px 0 10px;font-size:.8125rem}
+.os li .btn{width:100%;min-height:40px}
+.os .cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+@container (min-width:560px){.prods{grid-template-columns:repeat(3,1fr)}.os{grid-template-columns:repeat(3,1fr)}}
+@container (min-width:820px){.prod{min-height:148px}.pdv{grid-template-columns:1.45fr 1fr}.cred{grid-template-columns:1fr 1.5fr}}
+
+/* Planos */
+.ciclo{display:inline-flex;padding:4px;background:var(--branco);border:1px solid var(--borda);border-radius:12px;margin-bottom:32px}
+.ciclo button{min-height:44px;padding:8px 18px;border-radius:9px;font-weight:700;color:var(--texto-2);display:flex;align-items:center;gap:8px}
+.ciclo button[aria-pressed=true]{background:var(--roxo-900);color:#fff}
+.planos{display:grid;gap:20px;align-items:start}
+.plano{position:relative;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:28px 24px;box-shadow:var(--sombra)}
+.plano-d{border:2px solid var(--roxo-600)}
+.selo{position:absolute;top:0;left:22px;transform:translateY(-50%);background:var(--roxo-600);color:#fff;font-weight:700;font-size:.8125rem;padding:4px 13px;border-radius:20px}
+.plano h3{font-size:1.25rem;font-weight:800;letter-spacing:-.015em}
+.plano>p{color:var(--texto-2);font-size:.9375rem;margin-top:5px}
+.plano .preco{display:flex;align-items:baseline;gap:6px;margin-top:20px;color:var(--roxo-900);font-size:1rem}
+.preco b{font-size:2.75rem;line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.preco span{color:var(--texto-2)}
+.plano .cobr{font-size:.875rem;margin-top:8px;min-height:1.6em}
+.plano .btn{width:100%;margin:20px 0 22px}
+.plano li{display:flex;gap:10px;padding:6px 0;font-size:.9375rem;line-height:1.45}
+.plano li.dif{font-weight:700;align-items:center;padding:9px 0;border-bottom:1px solid var(--borda)}
+.plano li.dif .i{margin:0}
+.plano li.dif .tag{margin-left:auto}
+.plano li.dif+li:not(.dif){margin-top:12px}
+.plano li .i{width:18px;height:18px;margin-top:2px;color:var(--roxo-600)}
+@media (min-width:760px){.planos{grid-template-columns:1fr 1fr;max-width:920px;gap:24px}.plano{padding:36px 32px}}
+
+/* Depoimentos */
+.deps{display:grid;gap:18px}
+.dep{border-top:3px solid var(--roxo-600);padding-top:20px;display:flex;flex-direction:column}
+.dep .linha{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;color:var(--roxo-700)}
+.dep blockquote{margin:12px 0 22px;font-size:1.125rem;line-height:1.55;flex:1;text-wrap:pretty}
+.dep figcaption b{display:block}
+.dep figcaption span{color:var(--texto-2);font-size:.9375rem}
+@media (min-width:860px){.deps{grid-template-columns:repeat(3,1fr);gap:32px}}
+
+/* FAQ */
+.faq-g{display:grid;gap:0 64px}
+.faq h3{font-size:1.0313rem;font-weight:700}
+.faq-i{border-top:1px solid var(--borda)}
+.faq-i:last-child{border-bottom:1px solid var(--borda)}
+.faq-i button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;padding:19px 0;min-height:60px;line-height:1.4;font-weight:700}
+.faq-i button:hover{color:var(--roxo-700)}
+.faq-i .i{color:var(--roxo-600);transition:transform .2s}
+.faq-i button[aria-expanded=true] .i{transform:rotate(180deg)}
+.faq-r{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease,visibility .22s}
+.faq-r.aberta{grid-template-rows:1fr;visibility:visible}
+.faq-r>div{overflow:hidden}
+.faq-r p{padding:0 36px 20px 0;color:var(--texto-2);max-width:68ch}
+@media (min-width:960px){.faq-g{grid-template-columns:4fr 7fr}}
+
+/* Contato */
+.cont{display:grid;gap:36px}
+.passos{counter-reset:p;display:grid;gap:18px;margin-top:28px}
+.passos li{counter-increment:p;display:flex;gap:14px;color:var(--texto-2)}
+.passos li::before{content:counter(p);width:30px;height:30px;border-radius:50%;background:var(--roxo-100);color:var(--roxo-700);font-weight:800;display:grid;place-items:center;flex:none;font-size:.9375rem}
+.passos b{display:block;color:var(--texto)}
+.cont .tit{margin:0}
+.form{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:22px;box-shadow:var(--sombra);display:grid;gap:17px}
+.campo label{display:block;font-weight:600;font-size:.9375rem;margin-bottom:6px}
+.campo label small{color:var(--texto-2);font-weight:500;font-size:.875rem}
+.campo input,.campo select,.campo textarea{width:100%;min-height:48px;padding:11px 14px;border:1px solid #8F88A3;border-radius:9px;background:#fff;font-size:1rem}
+.campo textarea{min-height:92px;resize:vertical;display:block}
+.campo :is(input,select,textarea):focus{outline:3px solid rgba(124,58,237,.28);outline-offset:0;border-color:var(--roxo-600)}
+.campo [aria-invalid=true],.aceite [aria-invalid=true]{border-color:var(--erro)}
+.erro{color:var(--erro);font-size:.875rem;font-weight:600;margin-top:5px}
+.erro:empty{display:none}
+.aceite label{display:flex;gap:11px;font-size:.9063rem;color:var(--texto-2);line-height:1.45;cursor:pointer}
+.aceite input{width:20px;height:20px;accent-color:var(--roxo-600);flex:none;margin:1px 0 0}
+.ok h3{font-size:1.375rem;font-weight:800;letter-spacing:-.015em}
+.ok p{color:var(--texto-2)}
+.ok .i-ok{width:40px;height:40px;color:var(--verde)}
+.ok .acoes{display:flex;flex-wrap:wrap;gap:10px}
+@media (min-width:600px){.form{padding:32px;grid-template-columns:1fr 1fr}.form>.int{grid-column:1/-1}}
+@media (min-width:960px){.cont{grid-template-columns:5fr 7fr;gap:64px}}
+
+/* Rodapé */
+.rod{padding-block:60px 28px}
+.rod-g{display:grid;gap:36px}
+.rod .placa{width:132px;height:102px;border-radius:16px;padding:9px}
+.rod .nome{font-size:1.375rem;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+.rod p{color:#DCD0F2;max-width:42ch;margin-top:6px}
+.rod h3{font-size:1rem;font-weight:700;margin-bottom:10px}
+.rod li a,.rod li button{color:#DCD0F2;padding:7px 0;display:inline-block;text-align:left}
+.rod li a:hover,.rod li button:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.rod .fim{border-top:1px solid #5B3796;margin-top:44px;padding-top:22px;font-size:.875rem;color:#DCD0F2;padding-right:70px}
+@media (min-width:640px){.rod-g{grid-template-columns:1fr 1fr}.rod-g>:first-child{grid-column:1/-1}}
+@media (min-width:960px){.rod-g{grid-template-columns:2fr 1fr 1fr}.rod-g>:first-child{grid-column:auto}}
+
+@media (max-width:359px){.ciclo button{padding-inline:10px}.ciclo .tag{padding-inline:7px}}
+
+/* WhatsApp flutuante e aviso */
+.wa{position:fixed;right:18px;bottom:18px;z-index:40;width:58px;height:58px;border-radius:50%;background:#168A45;color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(20,60,35,.3);border:2px solid #fff}
+.wa:hover{background:#11713A}
+.wa .i-wa{width:30px;height:30px}
+.toast{position:fixed;left:20px;right:92px;bottom:20px;z-index:60;max-width:440px;background:var(--roxo-950);color:#fff;border-radius:10px;padding:14px 18px;font-weight:600;font-size:.9375rem;border:1px solid #6A48A0}
+@media (min-width:1000px){.sec{padding-block:100px}.tit{margin-bottom:44px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- Ícones: Lucide (licença ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="building-2" viewBox="0 0 24 24"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol>
+<symbol id="calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol>
+<symbol id="chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+<symbol id="file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol>
+<symbol id="hand-coins" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17" /><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /><path d="m2 16 6 6" /><circle cx="16" cy="9" r="2.9" /><circle cx="6" cy="5" r="3" /></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /><path d="M8 6v8" /></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+<symbol id="package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="shopping-cart" viewBox="0 0 24 24"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /><circle cx="18" cy="20" r="2" /><circle cx="8" cy="20" r="2" /></symbol>
+<symbol id="smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></symbol>
+<symbol id="user-cog" viewBox="0 0 24 24"><path d="M10 15H6a4 4 0 0 0-4 4v2" /><path d="m14.305 16.53.923-.382" /><path d="m15.228 13.852-.923-.383" /><path d="m16.852 12.228-.383-.923" /><path d="m16.852 17.772-.383.924" /><path d="m19.148 12.228.383-.923" /><path d="m19.53 18.696-.382-.924" /><path d="m20.772 13.852.924-.383" /><path d="m20.772 16.148.924.383" /><circle cx="18" cy="15" r="3" /><circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+</svg>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- 1. NAVBAR -->
+<header class="nav">
+  <div class="w">
+    <a class="marca" href="#inicio">
+      <img data-logo src="logo-simbol.png" alt="" width="463" height="338"><span>Savi Group Corporation</span>
+    </a>
+    <button class="nav-menu" id="abrirMenu" aria-expanded="false" aria-controls="gaveta" aria-label="Abrir menu"><svg class="i" aria-hidden="true"><use href="#menu"/></svg></button>
+    <div class="nav-gaveta" id="gaveta">
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#modulos">Módulos</a><a href="#planos">Planos</a><a href="#depoimentos">Depoimentos</a><a href="#faq">FAQ</a><a href="#contato">Contato</a>
+      </nav>
+      <div class="nav-acoes">
+        <a class="btn btn-o" href="#" data-sistema>Acessar Sistema</a>
+        <a class="btn btn-p" href="#contato" data-interesse="Teste grátis">Testar Grátis</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+
+<!-- 2. HERO -->
+<section class="hero" id="inicio">
+  <div class="w">
+    <div>
+      <h1>Balcão, WhatsApp e crediário no mesmo caixa.</h1>
+      <p class="sub">O sistema da Savi reúne PDV, clientes, orçamentos, ordens de serviço e agenda. Você vende de qualquer lugar e fecha o dia sabendo quanto entrou e quanto falta receber.</p>
+      <div class="ctas">
+        <a class="btn btn-p btn-g" href="#contato" data-interesse="Demonstração">Solicitar Demonstração</a>
+        <a class="btn btn-o btn-g" href="#" data-wa="Olá! Quero conhecer o CRM + PDV da Savi."><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>Falar no WhatsApp</a>
+      </div>
+      <p class="nota"><svg class="i" aria-hidden="true"><use href="#shield-check"/></svg>Funciona no navegador, sem instalar nada.</p>
+    </div>
+    <figure>
+      <div class="app" role="img" aria-label="Tela inicial do sistema: menu lateral roxo e indicadores de vendas, estoque baixo e agendamentos a confirmar">
+        <div class="app-corpo">
+          <div class="lado">
+            <div class="lado-marca"><span class="placa"><img data-logo src="logo-simbol.png" alt="Savi Group Corporation" width="463" height="338"></span><span>Savi Group</span></div>
+            <ul>
+              <li class="on"><svg class="i" aria-hidden="true"><use href="#house"/></svg><span>Início</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#shopping-cart"/></svg><span>PDV</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#package"/></svg><span>Produtos e Serviços</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#file-text"/></svg><span>Orçamentos</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#wrench"/></svg><span>Ordens de Serviço</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#chart-column"/></svg><span>Relatório de vendas</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#wallet"/></svg><span>Crediário</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#users"/></svg><span>Clientes</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#calendar-days"/></svg><span>Agenda de compromissos</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#megaphone"/></svg><span>Promoções</span></li>
+              <li><svg class="i" aria-hidden="true"><use href="#settings"/></svg><span>Configurações</span></li>
+            </ul>
+          </div>
+          <div class="tela">
+            <div class="tela-topo"><b>Início</b><span class="tag tag-v pt">Caixa aberto</span></div>
+            <dl class="kpis" data-kpis></dl>
+            <div class="duo">
+              <div class="cx"><h3>Vendas da semana</h3><div class="barras" data-barras></div></div>
+              <div class="cx"><h3>Agenda de hoje</h3><ul class="ag" data-agenda></ul></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="legenda">Tela com dados de demonstração.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3. CONFIANÇA: só afirmações sobre o próprio sistema. Inclua números reais quando tiver. -->
+<section class="faixa" aria-label="Por que confiar">
+  <div class="w"><ul>
+    <li><svg class="i" aria-hidden="true"><use href="#building-2"/></svg><div><b>Cada empresa no seu espaço</b><span>Seus dados ficam separados dos dados das outras empresas.</span></div></li>
+    <li><svg class="i" aria-hidden="true"><use href="#user-cog"/></svg><div><b>Acesso por perfil</b><span>O vendedor vê as próprias vendas. O administrador vê tudo.</span></div></li>
+    <li><svg class="i" aria-hidden="true"><use href="#hand-coins"/></svg><div><b>Caixa que confere</b><span>Fechamento separado por Pix, dinheiro e cartão.</span></div></li>
+    <li><svg class="i" aria-hidden="true"><use href="#smartphone"/></svg><div><b>No computador e no celular</b><span>Um login para o balcão, o escritório e a rua.</span></div></li>
+  </ul></div>
+</section>
+
+<!-- 4. MÓDULOS -->
+<section class="sec sec-claro" id="modulos">
+  <div class="w">
+    <div class="tit"><h2>Os módulos seguem a rotina da sua loja</h2><p>É o mesmo menu que você encontra ao entrar no sistema. O que é registrado em um módulo já aparece nos outros.</p></div>
+    <div class="mods">
+      <article class="mod mod-d"><svg class="i ic" aria-hidden="true"><use href="#shopping-cart"/></svg><h3>PDV</h3><p>Busque o produto, escolha a forma de pagamento e finalize. O estoque baixa sozinho e o cupom não fiscal sai com o nome e a logo da sua empresa.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#package"/></svg><h3>Produtos e Serviços</h3><p>Custo, preços de varejo, atacado e a prazo, margem e aviso de estoque baixo.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#file-text"/></svg><h3>Orçamentos</h3><p>Monte, envie o PDF pelo WhatsApp e feche o pedido direto no PDV.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#wrench"/></svg><h3>Ordens de Serviço</h3><p>Acompanhe cada serviço da entrada até a entrega ao cliente.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#chart-column"/></svg><h3>Relatório de vendas</h3><p>Quantidade, total, ticket médio e comissão no período que você escolher.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#wallet"/></svg><h3>Crediário</h3><p>Veja quem deve, some as compras em aberto e receba tudo em uma nota só.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#users"/></svg><h3>Clientes</h3><p>Cadastro com telefone e histórico de compras para atender pelo nome.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#calendar-days"/></svg><h3>Agenda de compromissos</h3><p>Marque os horários dos clientes e veja o que falta confirmar no dia.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#megaphone"/></svg><h3>Promoções</h3><p>Salve mensagens com foto e envie para o WhatsApp dos clientes.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#user-cog"/></svg><h3>Gestão de usuários</h3><p>Convide a equipe e defina o percentual de comissão de cada vendedor.</p></article>
+      <article class="mod"><svg class="i ic" aria-hidden="true"><use href="#settings"/></svg><h3>Configurações</h3><p>Nome, logo, banner e dados da empresa que saem nos seus documentos.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TOUR -->
+<section class="sec escuro tour" id="tour">
+  <div class="w">
+    <div class="tit"><h2>Faça uma venda agora, antes de assinar</h2><p>As telas abaixo respondem de verdade. Finalize uma venda no PDV e volte ao Início para ver os números mudarem.</p></div>
+    <div class="abas" role="tablist" aria-label="Telas do sistema">
+      <button role="tab" id="t-inicio" aria-controls="p-inicio"><svg class="i" aria-hidden="true"><use href="#house"/></svg>Início</button>
+      <button role="tab" id="t-pdv" aria-controls="p-pdv"><svg class="i" aria-hidden="true"><use href="#shopping-cart"/></svg>PDV e Vendas</button>
+      <button role="tab" id="t-cred" aria-controls="p-cred"><svg class="i" aria-hidden="true"><use href="#wallet"/></svg>Crediário e Clientes</button>
+      <button role="tab" id="t-os" aria-controls="p-os"><svg class="i" aria-hidden="true"><use href="#wrench"/></svg>Ordens de Serviço</button>
+    </div>
+    <div class="app">
+      <div class="tela" role="tabpanel" id="p-inicio" aria-labelledby="t-inicio" tabindex="0">
+        <div class="tela-topo"><b>Início</b><span class="tag tag-v pt">Caixa aberto</span></div>
+        <dl class="kpis cinco" data-kpis></dl>
+        <div class="duo">
+          <div class="cx"><h3>Vendas da semana</h3><div class="barras" data-barras></div></div>
+          <div class="cx"><h3>Agenda de hoje</h3><ul class="ag" data-agenda></ul></div>
+        </div>
+      </div>
+      <div class="tela" role="tabpanel" id="p-pdv" aria-labelledby="t-pdv" tabindex="0" hidden>
+        <div class="tela-topo"><b>PDV</b><span class="tag">Venda nº <span id="nVenda"></span></span></div>
+        <div class="pdv">
+          <div class="prods" id="prods"></div>
+          <div class="cx carr">
+            <h3>Itens da venda</h3>
+            <ul id="itens"></ul>
+            <fieldset class="pagto" id="pagto"><legend class="sr">Forma de pagamento</legend>
+              <label><input type="radio" name="pg" value="Pix" checked><span>Pix</span></label>
+              <label><input type="radio" name="pg" value="Dinheiro"><span>Dinheiro</span></label>
+              <label><input type="radio" name="pg" value="Cartão"><span>Cartão</span></label>
+              <label><input type="radio" name="pg" value="Crediário"><span>Crediário</span></label>
+            </fieldset>
+            <p class="total">Total <b id="totalPdv"></b></p>
+            <button class="btn btn-p" id="finalizar">Finalizar venda</button>
+            <div role="status" id="stPdv"></div>
+          </div>
+        </div>
+      </div>
+      <div class="tela" role="tabpanel" id="p-cred" aria-labelledby="t-cred" tabindex="0" hidden>
+        <div class="tela-topo"><b>Crediário</b><span class="tag tag-a">A receber <span id="aReceber"></span></span></div>
+        <div class="cred">
+          <div class="clis" id="clis"></div>
+          <div class="cx"><h3 id="nomeCli"></h3><div id="contas"></div>
+            <p class="total">Selecionado <b id="totalCred"></b></p>
+            <button class="btn btn-p" id="receber" style="width:100%">Receber no Pix</button>
+            <div role="status" id="stCred"></div>
+          </div>
+        </div>
+      </div>
+      <div class="tela" role="tabpanel" id="p-os" aria-labelledby="t-os" tabindex="0" hidden>
+        <div class="tela-topo"><b>Ordens de Serviço</b><span class="tag"><span id="osAtivas"></span></span></div>
+        <div class="os" id="os"></div>
+        <div role="status" id="stOs"></div>
+      </div>
+    </div>
+    <p class="tour-dica" id="dica"></p>
+  </div>
+</section>
+
+<!-- 6. PLANOS -->
+<section class="sec sec-claro" id="planos">
+  <div class="w">
+    <div class="tit" style="margin-bottom:26px"><h2>Escolha pelo tamanho da sua equipe</h2><p>Os dois planos têm as mesmas funções. O que muda são os limites de usuários, produtos, promoções e orçamentos com foto.</p></div>
+    <div class="ciclo" role="group" aria-label="Forma de cobrança">
+      <button type="button" data-ciclo="mensal" aria-pressed="true">Mensal</button>
+      <button type="button" data-ciclo="anual" aria-pressed="false">Anual <span class="tag tag-v" id="descTag">20% off</span></button>
+    </div>
+    <div class="planos">
+      <article class="plano"><h3>Essencial</h3><p>Para lojas com equipe de até 3 pessoas.</p>
+        <p class="preco"><b data-preco="essencial">R$ 49,90</b><span>por mês</span></p><p class="cobr" data-cobr="essencial"></p>
+        <a class="btn btn-o" href="#contato" data-interesse="Plano Essencial">Escolher Essencial</a>
+        <ul><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Usuários</span><span class="tag tag-a">Até 3</span></li><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Cadastro de produtos</span><span class="tag tag-a" data-limite="produtos">Com limite</span></li><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Promoções no WhatsApp</span><span class="tag tag-a" data-limite="promocoes">Com limite</span></li><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Orçamentos com foto</span><span class="tag tag-a" data-limite="orcamentosFoto">Com limite</span></li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>PDV e fechamento de caixa</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Crediário e contas a receber</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Orçamentos em PDF no WhatsApp</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Ordens de serviço</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Agenda de compromissos</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Cadastro de clientes</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Relatório de vendas e comissão por vendedor</li></ul></article>
+      <article class="plano plano-d"><span class="selo">Recomendado</span><h3>Profissional</h3><p>Para vender sem se preocupar com limites.</p>
+        <p class="preco"><b data-preco="profissional">R$ 64,90</b><span>por mês</span></p><p class="cobr" data-cobr="profissional"></p>
+        <a class="btn btn-p" href="#contato" data-interesse="Plano Profissional">Escolher Profissional</a>
+        <ul><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Usuários</span><span class="tag tag-v">Sem limite</span></li><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Cadastro de produtos</span><span class="tag tag-v">Sem limite</span></li><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Promoções no WhatsApp</span><span class="tag tag-v">Sem limite</span></li><li class="dif"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Orçamentos com foto</span><span class="tag tag-v">Sem limite</span></li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>PDV e fechamento de caixa</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Crediário e contas a receber</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Orçamentos em PDF no WhatsApp</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Ordens de serviço</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Agenda de compromissos</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Cadastro de clientes</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg>Relatório de vendas e comissão por vendedor</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<!-- 7. DEPOIMENTOS -->
+<section class="sec" id="depoimentos">
+  <div class="w">
+    <div class="tit"><h2>O que muda na rotina de quem usa</h2></div>
+    <div class="deps" id="deps"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec sec-claro faq" id="faq">
+  <div class="w faq-g">
+    <div class="tit"><h2>Perguntas frequentes</h2><p>Não achou a sua? Pergunte pelo WhatsApp.</p></div>
+    <div id="faqLista">
+      <div class="faq-i"><h3><button type="button" aria-expanded="true" aria-controls="r0">Preciso instalar algum programa?<svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></button></h3><div class="faq-r aberta" id="r0"><div><p>Não. O sistema abre no navegador do computador ou do celular, com e-mail e senha.</p></div></div></div>
+      <div class="faq-i"><h3><button type="button" aria-expanded="false" aria-controls="r1">O sistema emite nota fiscal?<svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></button></h3><div class="faq-r" id="r1"><div><p>Sim. O PDV emite a nota fiscal do consumidor (NFC-e) e também o cupom não fiscal, com os dados da sua empresa. Para emitir a NFC-e, a empresa precisa de certificado digital e de autorização da SEFAZ do seu estado.</p></div></div></div>
+      <div class="faq-i"><h3><button type="button" aria-expanded="false" aria-controls="r2">Como funciona a venda no crediário?<svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></button></h3><div class="faq-r" id="r2"><div><p>A venda fica em contas a receber no nome do cliente. Quando ele paga, você marca uma ou várias compras, escolhe a forma de recebimento e emite uma nota só. Aí o valor entra nos relatórios.</p></div></div></div>
+      <div class="faq-i"><h3><button type="button" aria-expanded="false" aria-controls="r3">O vendedor consegue ver as vendas dos outros?<svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></button></h3><div class="faq-r" id="r3"><div><p>Não. No relatório, cada vendedor vê apenas as próprias vendas. O administrador vê a equipe toda e as comissões.</p></div></div></div>
+      <div class="faq-i"><h3><button type="button" aria-expanded="false" aria-controls="r4">Consigo enviar orçamento pelo WhatsApp?<svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></button></h3><div class="faq-r" id="r4"><div><p>Sim. Você escolhe os produtos, inclui observações e envia o PDF. Quando o cliente aprovar, localize o orçamento no PDV e finalize a venda.</p></div></div></div>
+      <div class="faq-i"><h3><button type="button" aria-expanded="false" aria-controls="r5">Posso mudar de plano depois?<svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></button></h3><div class="faq-r" id="r5"><div><p>Sim. Fale com a gente pelo WhatsApp e ajustamos o plano da sua empresa.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="sec" id="contato">
+  <div class="w cont">
+    <div>
+      <div class="tit"><h2>Veja o sistema com os produtos da sua loja</h2></div>
+      <ol class="passos">
+        <li><div><b>Você preenche o formulário</b>Leva cerca de um minuto.</div></li>
+        <li><div><b>A conversa abre no WhatsApp</b>Sua mensagem já vai pronta, é só enviar.</div></li>
+        <li><div><b>Combinamos o melhor horário</b>Mostramos o sistema e tiramos suas dúvidas.</div></li>
+      </ol>
+      <p id="emailContato" style="margin-top:26px" hidden></p>
+    </div>
+    <div>
+      <form class="form" id="form" novalidate>
+        <div class="campo"><label for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" aria-describedby="e-nome"><p class="erro" id="e-nome"></p></div>
+        <div class="campo"><label for="empresa">Nome da empresa</label><input id="empresa" name="empresa" autocomplete="organization" aria-describedby="e-empresa"><p class="erro" id="e-empresa"></p></div>
+        <div class="campo"><label for="fone">WhatsApp com DDD</label><input id="fone" name="fone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000" aria-describedby="e-fone"><p class="erro" id="e-fone"></p></div>
+        <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="e-email"><p class="erro" id="e-email"></p></div>
+        <div class="campo int"><label for="interesse">Tenho interesse em</label><select id="interesse" name="interesse"><option>Demonstração</option><option>Teste grátis</option><option>Plano Essencial</option><option>Plano Profissional</option></select></div>
+        <div class="campo int"><label for="msg">Mensagem <small>(opcional)</small></label><textarea id="msg" name="msg" maxlength="500"></textarea></div>
+        <div class="aceite int"><label><input type="checkbox" id="aceite" aria-describedby="e-aceite"><span>Autorizo a Savi Group Corporation a usar estes dados para entrar em contato comigo.</span></label><p class="erro" id="e-aceite"></p></div>
+        <button class="btn btn-p btn-g int" type="submit">Solicitar Demonstração</button>
+      </form>
+      <div class="form ok" id="ok" tabindex="-1" hidden style="display:grid;grid-template-columns:1fr">
+        <svg class="i i-ok" aria-hidden="true"><use href="#circle-check"/></svg>
+        <h3 id="okTit"></h3><p id="okTxt"></p>
+        <div class="acoes"><a class="btn btn-p" id="okWa" target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>Abrir WhatsApp</a><button class="btn btn-o" id="okNovo" type="button">Preencher de novo</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- RODAPÉ -->
+<footer class="escuro rod">
+  <div class="w">
+    <div class="rod-g">
+      <div><span class="placa"><img data-logo src="logo-simbol.png" alt="Savi Group Corporation" width="463" height="338"></span><p class="nome" style="color:#fff">Savi Group Corporation</p><p>CRM e PDV para lojas e prestadores de serviço.</p></div>
+      <div><h3>Sistema</h3><ul><li><a href="#modulos">Módulos</a></li><li><a href="#tour">Tour pelas telas</a></li><li><a href="#planos">Planos</a></li><li><a href="#" data-sistema>Acessar Sistema</a></li></ul></div>
+      <div><h3>Atendimento</h3><ul><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#contato" data-interesse="Demonstração">Solicitar Demonstração</a></li><li><a href="#" data-wa="Olá! Vim pelo site da Savi.">WhatsApp</a></li><li id="emailRodape" hidden></li></ul></div>
+    </div>
+    <p class="fim" style="max-width:none">© <span id="ano">2026</span> Savi Group Corporation. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<a class="wa" href="#" data-wa="Olá, vim pelo site da Savi Group e estou com dúvidas." aria-label="Falar no WhatsApp"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg></a>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const ico = n => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* Avisos, WhatsApp e link do sistema */
+let tToast;
+function toast(txt) {
+  const t = $("#toast"); t.textContent = txt; t.hidden = false;
+  clearTimeout(tToast); tToast = setTimeout(() => t.hidden = true, 6000);
+}
+const linkWa = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
+$$("[data-wa]").forEach(a => {
+  if (CONFIG.whatsapp) { a.href = linkWa(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; }
+  else a.addEventListener("click", e => { e.preventDefault(); toast("Falta configurar o número do WhatsApp: preencha CONFIG.whatsapp no início do index.html."); });
+});
+$$("[data-sistema]").forEach(a => {
+  if (CONFIG.urlSistema) a.href = CONFIG.urlSistema;
+  else a.addEventListener("click", e => { e.preventDefault(); toast("Falta configurar o endereço do sistema: preencha CONFIG.urlSistema no início do index.html."); });
+});
+if (CONFIG.email) {
+  const l = `<a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>`;
+  $("#emailContato").innerHTML = "Prefere e-mail? " + l; $("#emailContato").hidden = false;
+  $("#emailRodape").innerHTML = l; $("#emailRodape").hidden = false;
+}
+$("#ano").textContent = new Date().getFullYear();
+
+/* Menu do celular e link ativo */
+const gav = $("#gaveta"), bMenu = $("#abrirMenu");
+function menu(abrir) {
+  gav.classList.toggle("aberta", abrir);
+  bMenu.setAttribute("aria-expanded", abrir);
+  bMenu.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
+  bMenu.innerHTML = ico(abrir ? "x" : "menu");
+}
+bMenu.addEventListener("click", () => menu(!gav.classList.contains("aberta")));
+gav.addEventListener("click", e => { if (e.target.closest("a")) menu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && gav.classList.contains("aberta")) { menu(false); bMenu.focus(); } });
+const links = $$(".nav-links a");
+const ob = new IntersectionObserver(es => es.forEach(e => {
+  const l = links.find(a => a.hash === "#" + e.target.id);
+  e.isIntersecting ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current");
+}), { rootMargin: "-45% 0px -54% 0px" });
+links.forEach(a => ob.observe($(a.hash)));
+
+/* ---------- Demonstração do sistema (dados fictícios, só na memória) ---------- */
+const st = {
+  vendido: 1847.6, vendas: 23, estoque: 4, agenda: 3, nVenda: 1048,
+  produtos: [
+    { n: "Camiseta básica", d: "18 em estoque", p: 49.9 },
+    { n: "Calça jeans", d: "7 em estoque", p: 139.9 },
+    { n: "Tênis casual", d: "5 em estoque", p: 199.9 },
+    { n: "Boné aba curva", d: "12 em estoque", p: 59.9 },
+    { n: "Kit 3 pares de meia", d: "26 em estoque", p: 29.9 },
+    { n: "Ajuste de barra", d: "Serviço", p: 25 }
+  ],
+  carrinho: { 1: 1, 5: 1 },
+  cli: 0,
+  clientes: [
+    { n: "Marina Alves", t: "Última compra em 12/12", c: [{ i: 1021, d: "28/11", v: 139.9, s: 1 }, { i: 1033, d: "05/12", v: 89.8, s: 1 }, { i: 1040, d: "12/12", v: 199.9 }] },
+    { n: "Rogério Prado", t: "Última compra em 09/12", c: [{ i: 1027, d: "02/12", v: 259.8 }, { i: 1036, d: "09/12", v: 49.9 }] },
+    { n: "Celina Duarte", t: "Última compra em 10/12", c: [{ i: 1038, d: "10/12", v: 119.8 }] }
+  ],
+  os: [
+    { i: 312, s: "Ajuste de barra", c: "Marina Alves", e: 0 },
+    { i: 311, s: "Troca de zíper", c: "Paulo Teles", e: 0 },
+    { i: 309, s: "Bordado em 12 uniformes", c: "Oficina Norte", e: 1 },
+    { i: 306, s: "Reforma de jaqueta", c: "Celina Duarte", e: 2 }
+  ]
+};
+
+function kpis(mudou = []) {
+  const k = [
+    ["vendido", "Vendido hoje", brl(st.vendido)], ["vendas", "Vendas hoje", st.vendas], ["ticket", "Ticket médio", brl(st.vendido / st.vendas)],
+    ["estoque", "Estoque baixo", st.estoque + " itens"], ["agenda", "Agendamentos a confirmar", st.agenda]
+  ];
+  $$("[data-kpis]").forEach(d => d.innerHTML = k.map(([id, r, v]) => `<div class="kpi ${id === "estoque" ? "al" : ""} ${mudou.includes(id) ? "mudou" : ""}"><dt>${r}</dt><dd>${v}</dd></div>`).join(""));
+  const sem = [["Ter", 1310], ["Qua", 1620], ["Qui", 1180], ["Sex", 2140], ["Sáb", 2380], ["Dom", 640], ["Hoje", st.vendido]];
+  const mx = Math.max(...sem.map(s => s[1])) * 1.18;
+  $$("[data-barras]").forEach(b => b.innerHTML = sem.map(([d, v]) => `<div class="${d === "Hoje" ? "hoje" : ""}" title="${d}: ${brl(v)}"><i style="--h:${(v / mx * 100).toFixed(1)}"></i>${d}</div>`).join(""));
+}
+$$("[data-agenda]").forEach(a => a.innerHTML = [["14:00", "Marina Alves", "Prova"], ["15:30", "Paulo Teles", "Retirada"], ["17:00", "Joana Reis", "Orçamento"]]
+  .map(([h, n, s]) => `<li><time>${h}</time><div>${n}<small>${s}</small></div><span class="tag tag-a">Confirmar</span></li>`).join(""));
+
+const aviso = t => `<p class="aviso">${ico("circle-check")}<span>${t}</span></p>`;
+const soma = c => c.reduce((t, x) => t + x.v, 0);
+const totPdv = () => Object.entries(st.carrinho).reduce((t, [i, q]) => t + st.produtos[i].p * q, 0);
+
+/* PDV */
+$("#prods").innerHTML = st.produtos.map((p, i) => `<button class="prod" data-add="${i}"><b>${p.n}</b><small>${p.d}</small><strong>${brl(p.p)}</strong></button>`).join("");
+function pdv() {
+  const it = Object.entries(st.carrinho);
+  $("#nVenda").textContent = st.nVenda;
+  $("#itens").innerHTML = it.length ? it.map(([i, q]) => { const p = st.produtos[i];
+    return `<li><span>${p.n}</span><div class="qt"><button data-q="${i},-1" aria-label="Tirar um: ${p.n}">${ico("minus")}</button><em>${q}</em><button data-q="${i},1" aria-label="Somar um: ${p.n}">${ico("plus")}</button></div><b>${brl(p.p * q)}</b></li>`; }).join("")
+    : `<li class="vazio" style="border:0"><span>Toque em um produto para começar a venda.</span></li>`;
+  $("#totalPdv").textContent = brl(totPdv());
+  $("#finalizar").disabled = !it.length;
+}
+$("#p-pdv").addEventListener("click", e => {
+  const a = e.target.closest("[data-add]"), q = e.target.closest("[data-q]");
+  if (!a && !q) return;
+  const [i, d] = a ? [a.dataset.add, 1] : q.dataset.q.split(",").map(Number);
+  st.carrinho[i] = (st.carrinho[i] || 0) + d;
+  if (st.carrinho[i] <= 0) delete st.carrinho[i];
+  $("#stPdv").innerHTML = ""; pdv();
+  if (q) ($(`[data-q="${i},${d}"]`) || $(`[data-add="${i}"]`)).focus();
+});
+$("#finalizar").addEventListener("click", () => {
+  const t = totPdv(), pg = $("#pagto input:checked").value, n = st.nVenda++;
+  if (pg === "Crediário") {
+    st.clientes[0].c.push({ i: n, d: "Hoje", v: t }); st.cli = 0; cred();
+    $("#stPdv").innerHTML = aviso(`Venda nº ${n} lançada no crediário de Marina Alves: ${brl(t)}. Ela entra no relatório quando for recebida.`);
+  } else {
+    entrou(t);
+    $("#stPdv").innerHTML = aviso(`Venda nº ${n} finalizada: ${brl(t)} em ${pg}. O Início já foi atualizado.`);
+  }
+  st.carrinho = {}; pdv();
+});
+function entrou(v, q = 1) { st.vendido += v; st.vendas += q; mudancas = ["vendido", "vendas", "ticket"]; kpis(mudancas); }
+let mudancas = [];
+
+/* Crediário */
+function cred() {
+  $("#aReceber").textContent = brl(st.clientes.reduce((t, c) => t + soma(c.c), 0));
+  $("#clis").innerHTML = st.clientes.map((c, i) => `<button class="cli" data-cli="${i}" aria-pressed="${i === st.cli}"><span>${c.n}<small>${c.t}</small></span><b>${brl(soma(c.c))}</b></button>`).join("");
+  const c = st.clientes[st.cli], sel = c.c.filter(x => x.s);
+  $("#nomeCli").textContent = `Em aberto de ${c.n}`;
+  $("#contas").innerHTML = c.c.length ? `<label class="lin todas"><input type="checkbox" data-todas ${sel.length === c.c.length ? "checked" : ""}><span>Selecionar todas</span></label>` +
+    c.c.map(x => `<label class="lin"><input type="checkbox" data-conta="${x.i}" ${x.s ? "checked" : ""}><span>Venda nº ${x.i}<small>${x.d}</small></span><b>${brl(x.v)}</b></label>`).join("")
+    : `<p class="vazio">${c.n} não tem compras em aberto.</p>`;
+  $("#totalCred").textContent = brl(soma(sel));
+  $("#receber").disabled = !sel.length;
+}
+$("#clis").addEventListener("click", e => { const b = e.target.closest("[data-cli]"); if (b) { st.cli = +b.dataset.cli; $("#stCred").innerHTML = ""; cred(); $(`[data-cli="${st.cli}"]`).focus(); } });
+$("#contas").addEventListener("change", e => {
+  const c = st.clientes[st.cli].c, el = e.target, todas = "todas" in el.dataset;
+  c.forEach(x => { if (todas || x.i == el.dataset.conta) x.s = el.checked; });
+  $("#stCred").innerHTML = ""; cred();
+  $(todas ? "[data-todas]" : `[data-conta="${el.dataset.conta}"]`).focus();
+});
+$("#receber").addEventListener("click", () => {
+  const c = st.clientes[st.cli], sel = c.c.filter(x => x.s), v = soma(sel);
+  c.c = c.c.filter(x => !x.s); entrou(v, sel.length); cred();
+  $("#stCred").innerHTML = aviso(`${brl(v)} recebidos de ${c.n} em uma nota só. O valor já entrou no Início.`);
+});
+
+/* Ordens de serviço */
+const ETAPAS = [["Aberta", "Iniciar serviço"], ["Em execução", "Marcar como pronta"], ["Pronta para retirada", "Entregar ao cliente"]];
+function os() {
+  $("#osAtivas").textContent = st.os.length === 1 ? "1 em andamento" : st.os.length + " em andamento";
+  $("#os").innerHTML = ETAPAS.map(([t, b], e) => { const l = st.os.filter(o => o.e === e);
+    return `<div><h3>${t}<span>${l.length}</span></h3><ul>${l.map(o => `<li><div class="cab"><b>${o.s}</b><span class="tag ${e === 2 ? "tag-v" : ""}">OS ${o.i}</span></div><p>${o.c}</p><button class="btn ${e === 2 ? "btn-p" : "btn-o"}" data-os="${o.i}">${b}</button></li>`).join("") || `<li class="vazio">Nenhuma OS nesta etapa.</li>`}</ul></div>`; }).join("");
+}
+$("#os").addEventListener("click", e => {
+  const b = e.target.closest("[data-os]"); if (!b) return;
+  const o = st.os.find(x => x.i == b.dataset.os); o.e++;
+  if (o.e > 2) st.os = st.os.filter(x => x !== o);
+  os();
+  $("#stOs").innerHTML = aviso(o.e > 2 ? `OS ${o.i} entregue a ${o.c}.` : `OS ${o.i} passou para “${ETAPAS[o.e][0]}”.`);
+  const f = $(`[data-os="${o.i}"]`); if (f) f.focus();
+});
+kpis(); pdv(); cred(); os();
+
+/* Abas do tour (clique e setas do teclado) */
+const abas = $$("[role=tab]");
+const DICAS = {
+  "t-inicio": "O resumo do dia assim que você entra: o que vendeu, o que está acabando e quem falta confirmar.",
+  "t-pdv": "Toque nos produtos para somar à venda, escolha o pagamento e finalize.",
+  "t-cred": "Escolha o cliente, marque as compras em aberto e receba de uma vez.",
+  "t-os": "Avance cada ordem de etapa até a entrega ao cliente."
+};
+function aba(t, foco) {
+  abas.forEach(a => { const on = a === t; a.setAttribute("aria-selected", on); a.tabIndex = on ? 0 : -1; $("#" + a.getAttribute("aria-controls")).hidden = !on; });
+  $("#dica").textContent = DICAS[t.id];
+  if (foco) t.focus();
+  if (t.id === "t-inicio") { kpis(mudancas); mudancas = []; }
+}
+abas.forEach((a, i) => {
+  a.addEventListener("click", () => aba(a));
+  a.addEventListener("keydown", e => {
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: abas.length - 1 }[e.key];
+    if (n !== undefined) { e.preventDefault(); aba(abas[(n + abas.length) % abas.length], true); }
+  });
+});
+aba(abas[0]);
+
+/* Planos: mensal ou anual */
+function ciclo(c) {
+  const anual = c === "anual";
+  $$("[data-ciclo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ciclo === c));
+  for (const [p, v] of Object.entries(CONFIG.precos)) {
+    const m = anual ? v * (1 - CONFIG.descontoAnual) : v;
+    $(`[data-preco=${p}]`).textContent = Number.isInteger(m) ? "R$ " + m : brl(m);
+    $(`[data-cobr=${p}]`).textContent = anual ? `${brl(m * 12)} cobrados uma vez por ano` : "Cobrança mensal";
+  }
+}
+$("#descTag").textContent = Math.round(CONFIG.descontoAnual * 100) + "% de desconto";
+$$("[data-ciclo]").forEach(b => b.addEventListener("click", () => ciclo(b.dataset.ciclo)));
+ciclo("mensal");
+$$("[data-limite]").forEach(t => t.textContent = CONFIG.limitesEssencial[t.dataset.limite] || "Com limite");
+
+/* Depoimentos */
+$("#deps").innerHTML = DEPOIMENTOS.map(d => `<figure class="dep"><div class="linha">${esc(d.tema)}${d.exemplo ? '<span class="tag tag-a">Exemplo</span>' : ""}</div><blockquote>${esc(d.texto)}</blockquote><figcaption><b>${esc(d.nome)}</b><span>${esc(d.cargo)}</span></figcaption></figure>`).join("");
+
+/* FAQ */
+$("#faqLista").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const abrir = b.getAttribute("aria-expanded") !== "true";
+  $$("#faqLista button").forEach(x => { const on = x === b && abrir; x.setAttribute("aria-expanded", on); $("#" + x.getAttribute("aria-controls")).classList.toggle("aberta", on); });
+});
+
+/* Formulário */
+$$("[data-interesse]").forEach(a => a.addEventListener("click", () => { $("#interesse").value = a.dataset.interesse; voltar(); }));
+const fone = $("#fone");
+fone.addEventListener("input", () => {
+  let d = fone.value.replace(/\D/g, ""); if (d.length > 11 && d.startsWith("55")) d = d.slice(2); d = d.slice(0, 11);
+  fone.value = d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d+)/, "($1) $2-$3") : d.length > 6 ? d.replace(/(\d{2})(\d{4})(\d+)/, "($1) $2-$3") : d.length > 2 ? d.replace(/(\d{2})(\d+)/, "($1) $2") : d;
+});
+const REGRAS = {
+  nome: v => v.trim().length >= 2 ? "" : "Digite seu nome.",
+  empresa: v => v.trim().length >= 2 ? "" : "Digite o nome da empresa.",
+  fone: v => /^[1-9]{2}(9\d{8}|[2-5]\d{7})$/.test(v.replace(/\D/g, "")) ? "" : "Digite o DDD e o número completo.",
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Digite um e-mail válido, como nome@empresa.com.br.",
+  aceite: (v, el) => el.checked ? "" : "Marque esta opção para podermos responder."
+};
+function validar(id) {
+  const el = $("#" + id), m = REGRAS[id](el.value, el);
+  $("#e-" + id).textContent = m; m ? el.setAttribute("aria-invalid", "true") : el.removeAttribute("aria-invalid");
+  return !m;
+}
+Object.keys(REGRAS).forEach(id => {
+  const el = $("#" + id);
+  el.addEventListener("change", () => { if (el.value) validar(id); });
+  el.addEventListener("input", () => { if (el.hasAttribute("aria-invalid")) validar(id); });
+});
+function voltar() { $("#form").hidden = false; $("#ok").hidden = true; }
+$("#form").addEventListener("submit", e => {
+  e.preventDefault();
+  const ruins = Object.keys(REGRAS).filter(id => !validar(id));
+  if (ruins.length) { $("#" + ruins[0]).focus(); return; }
+  const v = id => $("#" + id).value.trim();
+  const txt = `Olá! Meu nome é ${v("nome")}, da empresa ${v("empresa")}.\nInteresse: ${v("interesse")}\nWhatsApp: ${v("fone")}\nE-mail: ${v("email")}` + (v("msg") ? `\nMensagem: ${v("msg")}` : "");
+  /* Para gravar o contato no seu banco (Supabase, por exemplo), faça o envio aqui. */
+  $("#form").hidden = true; const ok = $("#ok"); ok.hidden = false;
+  if (CONFIG.whatsapp) {
+    $("#okTit").textContent = `Falta só enviar, ${v("nome").split(" ")[0]}`;
+    $("#okTxt").textContent = "Abrimos o WhatsApp com sua mensagem pronta. Se a janela não apareceu, use o botão abaixo.";
+    $("#okWa").href = linkWa(txt); $("#okWa").hidden = false;
+    window.open(linkWa(txt), "_blank", "noopener");
+  } else {
+    $("#okTit").textContent = "Formulário validado, mas não enviado";
+    $("#okTxt").textContent = "Falta configurar o número que recebe os pedidos: preencha CONFIG.whatsapp no início do index.html.";
+    $("#okWa").hidden = true;
+  }
+  ok.focus();
+});
+$("#okNovo").addEventListener("click", () => { voltar(); $("#nome").focus(); });
+</script>
+</body>
+</html>
