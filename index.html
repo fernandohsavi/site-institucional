@@ -372,6 +372,14 @@ a{color:inherit;text-decoration:none}
 
 @media (max-width:359px){.ciclo button{padding-inline:10px}.ciclo .tag{padding-inline:7px}}
 
+.redes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.redes a{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 18px;border:1px solid #6A48A0;border-radius:10px;font-weight:700;color:#fff;transition:background-color .15s,color .15s}
+.redes a:hover{background:#fff;color:var(--roxo-700)}
+.ender{font-style:normal;display:flex;gap:14px;margin-top:28px;padding-top:24px;border-top:1px solid var(--borda);color:var(--texto-2)}
+.ender .i{width:30px;height:24px;color:var(--roxo-600)}
+.ender b{display:block;color:var(--texto)}
+.ender a{display:inline-block;padding:6px 0;color:var(--roxo-600);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
 /* WhatsApp flutuante e aviso */
 .wa{position:fixed;right:18px;bottom:18px;z-index:40;width:58px;height:58px;border-radius:50%;background:#168A45;color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(20,60,35,.3);border:2px solid #fff}
 .wa:hover{background:#11713A}
@@ -404,6 +412,9 @@ a{color:inherit;text-decoration:none}
 <symbol id="smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></symbol>
 <symbol id="user-cog" viewBox="0 0 24 24"><path d="M10 15H6a4 4 0 0 0-4 4v2" /><path d="m14.305 16.53.923-.382" /><path d="m15.228 13.852-.923-.383" /><path d="m16.852 12.228-.383-.923" /><path d="m16.852 17.772-.383.924" /><path d="m19.148 12.228.383-.923" /><path d="m19.53 18.696-.382-.924" /><path d="m20.772 13.852.924-.383" /><path d="m20.772 16.148.924.383" /><circle cx="18" cy="15" r="3" /><circle cx="9" cy="7" r="4" /></symbol>
 <symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol>
+<symbol id="instagram" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+<symbol id="map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
 <symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
 <symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol>
 <symbol id="wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol>
@@ -625,6 +636,7 @@ a{color:inherit;text-decoration:none}
         <li><div><b>A conversa abre no WhatsApp</b>Sua mensagem já vai pronta, é só enviar.</div></li>
         <li><div><b>Combinamos o melhor horário</b>Mostramos o sistema e tiramos suas dúvidas.</div></li>
       </ol>
+      <address class="ender"><svg class="i" aria-hidden="true"><use href="#map-pin"/></svg><div><b>Nosso endereço</b>R. Barão do Cerro Azul, 952, Térreo 01<br>Centro, São José dos Pinhais - PR<br>CEP 83005-430<br><a href="https://www.google.com/maps/search/?api=1&amp;query=R.%20Bar%C3%A3o%20do%20Cerro%20Azul%2C%20952%2C%20Centro%2C%20S%C3%A3o%20Jos%C3%A9%20dos%20Pinhais%20-%20PR%2C%2083005-430" target="_blank" rel="noopener">Ver no mapa</a></div></address>
       <p id="emailContato" style="margin-top:26px" hidden></p>
     </div>
     <div>
@@ -652,7 +664,11 @@ a{color:inherit;text-decoration:none}
 <footer class="escuro rod">
   <div class="w">
     <div class="rod-g">
-      <div><span class="placa"><img data-logo src="logo-simbol.png" alt="Savi Group Corporation" width="463" height="338"></span><p class="nome" style="color:#fff">Savi Group Corporation</p><p>CRM e PDV para lojas e prestadores de serviço.</p></div>
+      <div><span class="placa"><img data-logo src="logo-simbol.png" alt="Savi Group Corporation" width="463" height="338"></span><p class="nome" style="color:#fff">Savi Group Corporation</p><p>CRM e PDV para lojas e prestadores de serviço.</p>
+        <div class="redes">
+          <a href="https://www.facebook.com/SAVIGROUPCORPORATION/" target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#facebook"/></svg>Facebook</a>
+          <a href="https://www.instagram.com/savigroupcorporation/" target="_blank" rel="noopener"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#instagram"/></svg>Instagram</a>
+        </div></div>
       <div><h3>Sistema</h3><ul><li><a href="#modulos">Módulos</a></li><li><a href="#tour">Tour pelas telas</a></li><li><a href="#planos">Planos</a></li><li><a href="#" data-sistema>Acessar Sistema</a></li></ul></div>
       <div><h3>Atendimento</h3><ul><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#contato" data-interesse="Demonstração">Solicitar Demonstração</a></li><li><a href="#" data-wa="Olá! Vim pelo site da Savi.">WhatsApp</a></li><li id="emailRodape" hidden></li></ul></div>
     </div>
